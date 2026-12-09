@@ -21,14 +21,17 @@ export default async function LatestNews({ lang }: { lang: Locale }) {
         })),
     };
     return (
-        <article className="card max-w-5xl lg:p-8">
+        <article
+            id="latest-news"
+            className="card max-w-5xl scroll-mt-4 md:scroll-mt-24 lg:p-8"
+        >
             <NewsList newsList={latestNews} lang={lang} />
             <Script
                 id="home-news-jsonld"
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
-            <BackToTopButton />
+            <BackToTopButton targetId="latest-news" />
         </article>
     );
 }

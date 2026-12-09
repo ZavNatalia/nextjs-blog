@@ -6,10 +6,13 @@ import { useDictionary } from '@/hooks/useDictionary';
 
 interface BackToTopButtonProps {
     threshold?: number;
+    /** Id of the element to scroll to instead of the page top. */
+    targetId?: string;
 }
 
 export default function BackToTopButton({
     threshold = 600,
+    targetId,
 }: BackToTopButtonProps) {
     const dictionary = useDictionary()?.['common'];
     const [showButton, setShowButton] = useState(false);
@@ -29,6 +32,13 @@ export default function BackToTopButton({
     }, [threshold]);
 
     const scrollToTop = () => {
+        const target = targetId && document.getElementById(targetId);
+
+        if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+        }
+
         window.scrollTo({
             top: 0,
             behavior: 'smooth',

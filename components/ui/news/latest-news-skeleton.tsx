@@ -1,6 +1,6 @@
 import NewsItemSkeleton from '@/components/ui/news/news-list/news-item-skeleton';
 
-export default function LatestNewsSkeleton({ count = 2 }: { count?: number }) {
+export default function LatestNewsSkeleton({ count = 1 }: { count?: number }) {
     return (
         <article className="card max-w-5xl lg:p-8">
             <ul>

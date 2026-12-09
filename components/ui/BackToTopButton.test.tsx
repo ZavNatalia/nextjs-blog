@@ -54,4 +54,62 @@ describe('BackToTopButton', () => {
 
         scrollToSpy.mockRestore();
     });
+
+    it('scrolls to the target element when it exists on the page', async () => {
+        const scrollToSpy = vi
+            .spyOn(window, 'scrollTo')
+            .mockImplementation(() => {});
+        const scrollIntoView = vi.fn();
+        Element.prototype.scrollIntoView = scrollIntoView;
+        render(
+            <>
+                <div id="news" />
+                <BackToTopButton threshold={100} targetId="news" />
+            </>,
+        );
+
+        act(() => {
+            Object.defineProperty(window, 'scrollY', {
+                value: 200,
+                writable: true,
+            });
+            fireEvent.scroll(window);
+        });
+
+        const { default: userEvent } =
+            await import('@testing-library/user-event');
+        await userEvent.click(screen.getByTitle('Back to top'));
+        expect(scrollIntoView).toHaveBeenCalledWith({
+            behavior: 'smooth',
+            block: 'start',
+        });
+        expect(scrollToSpy).not.toHaveBeenCalled();
+
+        scrollToSpy.mockRestore();
+    });
+
+    it('scrolls to page top when the target is missing', async () => {
+        const scrollToSpy = vi
+            .spyOn(window, 'scrollTo')
+            .mockImplementation(() => {});
+        render(<BackToTopButton threshold={100} targetId="missing" />);
+
+        act(() => {
+            Object.defineProperty(window, 'scrollY', {
+                value: 200,
+                writable: true,
+            });
+            fireEvent.scroll(window);
+        });
+
+        const { default: userEvent } =
+            await import('@testing-library/user-event');
+        await userEvent.click(screen.getByTitle('Back to top'));
+        expect(scrollToSpy).toHaveBeenCalledWith({
+            top: 0,
+            behavior: 'smooth',
+        });
+
+        scrollToSpy.mockRestore();
+    });
 });
