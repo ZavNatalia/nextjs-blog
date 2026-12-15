@@ -1,10 +1,15 @@
 import Image from 'next/image';
 import React from 'react';
 import ReactMarkdown, { Components } from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
+import { createCodeBlockPre } from '@/components/ui/code-block-pre';
 import NewsItemHeader from '@/components/ui/news/news-list/news-item-header';
+import NewsTableOfContents from '@/components/ui/news/news-list/news-table-of-contents';
+import { getDictionary } from '@/get-dictionary';
 import { Locale } from '@/i18n-config';
 import { INews } from '@/lib/news';
+import { getNewsHeadings } from '@/lib/news-headings';
 
 export default function NewsList({
     newsList,
@@ -25,7 +30,10 @@ export default function NewsList({
         lang: Locale;
     }) => {
         const { title, date, slug, image, content } = newsItem;
+        const copyLabel = getDictionary(lang)['posts-page'].copyCode;
         const imagePath = `/images/news/${slug}/${image}`;
+        const headings = getNewsHeadings(content ?? '', slug);
+        const headingIds = new Map(headings.map(({ text, id }) => [text, id]));
 
         const customRenderers: Components = {
             img({ src, alt }: { src?: string | Blob; alt?: string }) {
@@ -59,6 +67,53 @@ export default function NewsList({
                     </a>
                 );
             },
+            h2({ node, children }) {
+                const text = node?.children
+                    .map((child) => ('value' in child ? child.value : ''))
+                    .join('');
+                const id =
+                    text === undefined ? undefined : headingIds.get(text);
+
+                return (
+                    <h2
+                        id={id}
+                        tabIndex={id ? -1 : undefined}
+                        className="scroll-mt-4 md:scroll-mt-24"
+                    >
+                        {children}
+                    </h2>
+                );
+            },
+            pre: createCodeBlockPre(copyLabel),
+            table(props) {
+                return (
+                    <table
+                        className="w-full border-collapse border border-border-500"
+                        {...props}
+                    />
+                );
+            },
+            thead(props) {
+                return (
+                    <thead className="bg-background-tertiary/40" {...props} />
+                );
+            },
+            th(props) {
+                return (
+                    <th
+                        className="border border-border-500 px-4 py-2 text-left font-semibold"
+                        {...props}
+                    />
+                );
+            },
+            td(props) {
+                return (
+                    <td
+                        className="border border-border-500 bg-primary px-4 py-2"
+                        {...props}
+                    />
+                );
+            },
         };
 
         return (
@@ -70,7 +125,13 @@ export default function NewsList({
                     lang={lang}
                 />
                 <div className="markdown-content prose-sm lg:prose-lg dark:prose-invert">
-                    <ReactMarkdown components={customRenderers}>
+                    {headings.length > 1 && (
+                        <NewsTableOfContents headings={headings} lang={lang} />
+                    )}
+                    <ReactMarkdown
+                        remarkPlugins={[remarkGfm]}
+                        components={customRenderers}
+                    >
                         {content}
                     </ReactMarkdown>
                 </div>

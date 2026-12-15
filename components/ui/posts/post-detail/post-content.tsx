@@ -1,26 +1,12 @@
-'use client';
-import {
-    ClipboardDocumentCheckIcon,
-    DocumentDuplicateIcon,
-} from '@heroicons/react/24/outline';
 import Image from 'next/image';
-import { useTheme } from 'next-themes';
 import React from 'react';
-import { useEffect, useState } from 'react';
 import ReactMarkdown, { Components } from 'react-markdown';
-import { PrismLight as SyntaxHighlighter } from 'react-syntax-highlighter';
-import css from 'react-syntax-highlighter/dist/cjs/languages/prism/css';
-import js from 'react-syntax-highlighter/dist/cjs/languages/prism/javascript';
-import dracula from 'react-syntax-highlighter/dist/esm/styles/prism/dracula';
-import oneLight from 'react-syntax-highlighter/dist/esm/styles/prism/one-light';
 import remarkGfm from 'remark-gfm';
 
+import { createCodeBlockPre } from '@/components/ui/code-block-pre';
 import { IPost } from '@/components/ui/posts/post-card/post-card';
 import PostHeader from '@/components/ui/posts/post-detail/post-header';
 import { getDictionary } from '@/get-dictionary';
-
-SyntaxHighlighter.registerLanguage('javascript', js);
-SyntaxHighlighter.registerLanguage('css', css);
 
 export default function PostContent({
     post,
@@ -30,27 +16,6 @@ export default function PostContent({
     dictionary: Awaited<ReturnType<typeof getDictionary>>['posts-page'];
 }) {
     const { title, date, slug, content, readingTime } = post;
-    const [copiedCode, setCopiedCode] = useState<string | null>(null);
-    const { resolvedTheme } = useTheme();
-
-    useEffect(() => {
-        if (copiedCode) {
-            const timer = setTimeout(() => {
-                setCopiedCode(null);
-            }, 1500);
-            return () => clearTimeout(timer);
-        }
-    }, [copiedCode]);
-
-    const copyCodeToClipboard = async (code: string) => {
-        try {
-            await navigator.clipboard.writeText(code);
-            setCopiedCode(code);
-        } catch (err) {
-            console.error('Failed to copy text: ', err);
-        }
-    };
-
     const customRenderers: Components = {
         img({ src, alt }: { src?: string | Blob; alt?: string }) {
             if (!src) return null;
@@ -83,46 +48,7 @@ export default function PostContent({
                 </a>
             );
         },
-        code({ className, children }) {
-            const isCodeBlock = className && className.startsWith('language-');
-
-            // Inline code
-            if (!isCodeBlock) {
-                return <code>{children}</code>;
-            }
-
-            const language = className
-                ? className.replace('language-', '')
-                : '';
-
-            const isCopied = copiedCode === children;
-            const copyButtonStyles = `absolute button button-ghost button-xs right-3 top-3 `;
-            const codeStyle =
-                !resolvedTheme || resolvedTheme === 'dark' ? dracula : oneLight;
-
-            return (
-                <div className="relative text-base md:text-lg">
-                    <button
-                        aria-label={dictionary.copyCode}
-                        className={copyButtonStyles}
-                        onClick={() => copyCodeToClipboard(children as string)}
-                    >
-                        {isCopied ? (
-                            <ClipboardDocumentCheckIcon className="h-6 w-6 cursor-default text-success-500" />
-                        ) : (
-                            <DocumentDuplicateIcon className="h-6 w-6" />
-                        )}
-                    </button>
-                    <SyntaxHighlighter
-                        style={codeStyle}
-                        language={language}
-                        PreTag="div"
-                    >
-                        {children as string}
-                    </SyntaxHighlighter>
-                </div>
-            );
-        },
+        pre: createCodeBlockPre(dictionary.copyCode),
         table(props) {
             return (
                 <table

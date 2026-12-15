@@ -3,7 +3,7 @@ title: 'Frontend Digest: October – December 2025'
 date: '2025-12-25'
 image: 'news-december-2025.png'
 excerpt: 'A collection of the latest news in frontend development.'
-isLatest: true
+isLatest: false
 ---
 
 ## 1. Critical Vulnerabilities in React Server Components (React2Shell)

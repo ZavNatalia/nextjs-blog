@@ -3,7 +3,7 @@ title: 'Фронтенд журнал: Октябрь - Декабрь 2025'
 date: '2025-12-25'
 image: 'news-december-2025.png'
 excerpt: 'Подборка актуальных новостей из мира фронтенд-разработки.'
-isLatest: true
+isLatest: false
 ---
 
 ## 1. Критические уязвимости в React Server Components (React2Shell)
